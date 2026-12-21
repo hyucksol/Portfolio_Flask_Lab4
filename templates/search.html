@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Search Algorithms{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('works') }}">← Back to Works</a>
+<div class="center">
+    <div class="scroll">Search Algorithms</div>
+    <p class="subtitle">Test linear, binary, ternary, exponential, interpolation, and jump search.</p>
+</div>
+<div class="box">
+    <h3>🔎 Search Runner</h3>
+    {% if search_error %}<p class="center"><span class="badge bad">{{ search_error }}</span></p>{% endif %}
+    <form method="POST" action="{{ url_for('works_search') }}">
+        <div class="two">
+            <div>
+                <label class="field">Numbers <small>(comma-separated)</small></label>
+                <input type="text" name="numbers" value="{{ search_input or '4, 12, 19, 25, 37, 48, 61' }}" required>
+            </div>
+            <div>
+                <label class="field">Target</label>
+                <input type="number" step="any" name="target" value="{{ search_target or '37' }}" required>
+            </div>
+        </div>
+        <p class="op-label">ALGORITHM</p>
+        <div class="op-row">
+            {% for key, label, cx in search_algorithms %}
+            <button class="op algo {{ 'on' if (search_algo or 'linear') == key }}" type="submit" name="algorithm" value="{{ key }}">{{ label }}</button>
+            {% endfor %}
+        </div>
+    </form>
+    {% if search_result %}
+    <h4>Result ({{ search_result.name }} · {{ search_result.complexity }})</h4>
+    <p>
+        {% if search_result.index != -1 %}
+            Found <b>{{ search_result.target }}</b> at index <span class="badge">{{ search_result.index }}</span>
+        {% else %}
+            <span class="badge bad">{{ search_result.target }} not found (-1)</span>
+        {% endif %}
+        {% if search_result.sorted_used %}<small class="cx">(auto-sorted for search)</small>{% endif %}
+    </p>
+    <div class="chips">
+        {% for item in search_result.array %}
+        <span class="chip {{ 'done' if loop.index0 == search_result.index }}">{{ item }}</span>
+        {% endfor %}
+    </div>
+    <details open>
+        <summary>Steps ({{ search_result.steps|length }})</summary>
+        {% for s in search_result.steps %}<p class="trav">{{ s }}</p>{% endfor %}
+    </details>
+    {% endif %}
+</div>
+{% endblock %}

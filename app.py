@@ -7,9 +7,11 @@ from flask import (Flask, abort, flash, redirect, render_template,
                    request, session, url_for)
 
 import circle
+import graph_work
 import linked_list
 import messages
 import queue_work
+import search_algorithm
 import sorting
 import stack_work
 import tree_work
@@ -86,7 +88,7 @@ def contact():
         form = request.form
         if not same(session.get('csrf', ''), form.get('csrf', '')) or not session.get('csrf'):
             error = "Your session expired. Please send the message again."
-        elif form.get('website'):                      
+        elif form.get('website'):
             flash("Message sent! Thank you.")
             return redirect(url_for('contact'))
         elif messages.rate_limited(request.remote_addr or 'unknown'):
@@ -95,7 +97,7 @@ def contact():
             clean, error = messages.validate(form)
             if not error:
                 error = messages.send(clean)
-                if error and app.debug and messages.last_error:     
+                if error and app.debug and messages.last_error:
                     error += f"  [{messages.last_error}]"
             if not error:
                 flash("Message sent! Thank you, I'll reply to your email soon.")
@@ -151,8 +153,6 @@ def works_queue():
 
 @app.route('/works/sorting')
 def works_sorting():
-    # The form and Prev/Next/Play links use GET, so read from request.args.
-    # If there are no numbers or action yet (first page load), show nothing.
     args = request.args
     result = sorting.handle(args) if ('numbers' in args or 'action' in args) else None
     return work_page('sorting', 'works/sorting.html', [sorting], result)
@@ -164,10 +164,21 @@ def works_binary_tree():
     return work_page('binary-tree', 'works/binary_tree.html', [tree_work], result)
 
 
+@app.route('/works/search', methods=['GET', 'POST'])
+def works_search():
+    result = search_algorithm.handle(request.form) if request.method == 'POST' else None
+    return work_page('search', 'works/search.html', [search_algorithm], result)
+
+
+@app.route('/works/graph', methods=['GET', 'POST'])
+def works_graph():
+    result = graph_work.handle(request.form) if request.method == 'POST' else None
+    return work_page('graph', 'works/graph.html', [graph_work], result)
+
+
 # ---------- ERRORS ----------
 @app.errorhandler(405)
 def method_not_allowed(error):
-    # POST-only URL opened directly in the address bar (e.g. /works/area/circle) -> redirect back to the work page
     return redirect(request.path.rsplit('/', 1)[0] or url_for('home'))
 
 

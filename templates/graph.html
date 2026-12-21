@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Graph{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('works') }}">← Back to Works</a>
+<div class="center">
+    <div class="scroll">Graph</div>
+    <p class="subtitle">Weighted OOP Graph (Vertex &amp; Graph) and Dictionary Graph (defaultdict).</p>
+</div>
+<div class="box">
+    <h3>🕸️ Graph Operations</h3>
+    {% if graph_message %}<p class="center"><span class="badge">{{ graph_message }}</span></p>{% endif %}
+    {% set mode = graph_mode or 'oop' %}
+    <form method="POST" action="{{ url_for('works_graph') }}">
+        <p class="op-label">REPRESENTATION</p>
+        <div class="op-row">
+            <label class="badge"><input type="radio" name="mode" value="oop" {{ 'checked' if mode == 'oop' }}> OOP Classes (Weighted)</label>
+            <label class="badge"><input type="radio" name="mode" value="dict" {{ 'checked' if mode == 'dict' }}> Dictionary (defaultdict)</label>
+        </div>
+
+        <div class="two">
+            <div>
+                <label class="field">From node / vertex (u)</label>
+                <input type="text" name="u" placeholder="e.g. 0 or a">
+            </div>
+            <div>
+                <label class="field">To node / vertex (v)</label>
+                <input type="text" name="v" placeholder="e.g. 1 or c">
+            </div>
+        </div>
+
+        <label class="field">Weight <small>(OOP mode only, default 0)</small></label>
+        <input type="number" step="any" name="weight" placeholder="e.g. 5">
+
+        <label class="field"><input type="checkbox" name="bidir" value="1"> Also add reverse edge (v → u)</label>
+
+        <div class="op-row">
+            <button class="op" name="action" value="add_edge">Add edge</button>
+            <button class="op" name="action" value="add_vertex">Add vertex / node</button>
+            <button class="op" name="action" value="load_sample">Load sample</button>
+            <button class="op btn-remove" name="action" value="clear">Clear</button>
+        </div>
+    </form>
+
+    {% if mode == 'dict' %}
+        <h4>Dictionary Adjacency</h4>
+        <p class="trav"><code>{{ dict_adj }}</code></p>
+        <h4>Generated Edges ({{ dict_edge_count }})</h4>
+        <div class="chips">
+            {% for u, v in dict_edges %}
+            <span class="chip">{{ u }} → {{ v }}</span>
+            {% else %}
+            <em>No edges yet.</em>
+            {% endfor %}
+        </div>
+    {% else %}
+        <h4>Vertices ({{ oop_num_vertices }})</h4>
+        <div class="chips">
+            {% for v in oop_vertices %}
+            <span class="chip">{{ v }}</span>
+            {% else %}
+            <em>No vertices yet.</em>
+            {% endfor %}
+        </div>
+        <h4>OOP Adjacency List</h4>
+        <p class="trav"><code>{{ oop_adj }}</code></p>
+        <h4>Directed Edges ({{ oop_edge_count }})</h4>
+        <div class="chips">
+            {% for u, v, w in oop_edges %}
+            <span class="chip">{{ u }} → {{ v }} <small>({{ w }})</small></span>
+            {% else %}
+            <em>No edges yet.</em>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

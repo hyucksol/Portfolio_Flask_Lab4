@@ -6,6 +6,8 @@ WORKS = [
     {'key': 'queue',       'title': 'Queue and Dequeue',  'endpoint': 'works_queue',       'emoji': '🚶'},
     {'key': 'sorting',     'title': 'Sorting Visualizer', 'endpoint': 'works_sorting',     'emoji': '📊'},
     {'key': 'binary-tree', 'title': 'Binary Tree',        'endpoint': 'works_binary_tree', 'emoji': '🌳'},
+    {'key': 'search',      'title': 'Search Algorithms',  'endpoint': 'works_search',      'emoji': '🔎'},
+    {'key': 'graph',       'title': 'Graph',              'endpoint': 'works_graph',       'emoji': '🕸️'},
 ]
 
 
